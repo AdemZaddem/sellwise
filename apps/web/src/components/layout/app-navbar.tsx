@@ -5,6 +5,7 @@ import { Search, MessageCircle, Bell } from "lucide-react";
 import { useUser } from "@/hooks/use-user";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/layout/user-menu";
+import { NotificationPanel } from "./notification-panel";
 
 export const AppNavbar = () => {
   const { user, loading } = useUser();
@@ -12,7 +13,10 @@ export const AppNavbar = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3 sm:px-8">
-        <Link href="/" className="shrink-0 font-heading text-lg font-bold text-foreground">
+        <Link
+          href="/"
+          className="shrink-0 font-heading text-lg font-bold text-foreground"
+        >
           SellWise
         </Link>
 
@@ -26,7 +30,6 @@ export const AppNavbar = () => {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-
           {loading ? null : user ? (
             <>
               <Link
@@ -41,18 +44,15 @@ export const AppNavbar = () => {
               >
                 <MessageCircle className="h-4.5 w-4.5 text-foreground" />
               </button>
-              <button
-                aria-label="Notifications"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary"
-              >
-                <Bell className="h-4.5 w-4.5 text-foreground" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
-              </button>
+              <NotificationPanel />
               <UserMenu user={user} />
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-medium text-foreground">
+              <Link
+                href="/login"
+                className="text-sm font-medium text-foreground"
+              >
                 Log In
               </Link>
               <Button size="sm">

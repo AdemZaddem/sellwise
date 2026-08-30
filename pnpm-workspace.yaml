@@ -2,6 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  msgpackr-extract: false
   unrs-resolver: false
+  workerd: false
 minimumReleaseAgeExclude:
   - lucide-react@1.37.0
