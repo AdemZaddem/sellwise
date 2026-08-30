@@ -13,6 +13,7 @@ const inter = Inter({
 // We'll swap this for a self-hosted General Sans / Cabinet Grotesk file
 // from Fontshare once you download it, since those aren't on Google Fonts.
 import { Plus_Jakarta_Sans } from "next/font/google";
+
 const heading = Plus_Jakarta_Sans({
   variable: "--font-heading",
   subsets: ["latin"],

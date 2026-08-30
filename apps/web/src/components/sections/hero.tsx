@@ -1,6 +1,7 @@
-// src/components/sections/hero.tsx
 import { Button } from "@/components/ui/button";
 import { hero } from "@/content/landing";
+import Image from "next/image";
+import Link from "next/link";
 
 export const Hero = () => {
   return (
@@ -17,9 +18,11 @@ export const Hero = () => {
         <p className="text-lg text-muted-foreground">{hero.subheading}</p>
 
         <div className="flex flex-wrap gap-3 pt-2">
-          <Button size="lg">{hero.primaryCta}</Button>
+          <Button size="lg">
+            <Link href="signup">{hero.primaryCta}</Link>
+          </Button>
           <Button size="lg" variant="outline">
-            {hero.secondaryCta}
+            <Link href="/browse">{hero.secondaryCta}</Link>
           </Button>
         </div>
       </div>
