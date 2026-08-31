@@ -1,7 +1,16 @@
+'use client'
 import { ProductCard } from "@/components/browse/product-card";
 import { browse, placeholderProducts } from "@/content/browse";
+import { createClient } from "@/lib/supabase/client";
+import { useEffect } from "react";
 
 export default function BrowsePage() {
+  useEffect(() => {
+  const supabase = createClient();
+  supabase.auth.getSession().then(({ data }) => {
+    console.log('ACCESS TOKEN:', data.session?.access_token);
+  });
+}, []);
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 sm:px-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

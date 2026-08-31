@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum StoreRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Store {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  location    String?
+  ownerId     String
+  status      ReviewStatus  @default(PENDING)
+  members     StoreMember[]
+  createdAt   DateTime      @default(now())
+}
+
+model StoreMember {
+  id       String    @id @default(uuid())
+  storeId  String
+  store    Store     @relation(fields: [storeId], references: [id])
+  userId   String
+  role     StoreRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+
+  @@unique([storeId, userId])
+}
