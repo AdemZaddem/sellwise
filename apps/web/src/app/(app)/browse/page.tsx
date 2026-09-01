@@ -1,16 +1,25 @@
-'use client'
 import { ProductCard } from "@/components/browse/product-card";
-import { browse, placeholderProducts } from "@/content/browse";
-import { createClient } from "@/lib/supabase/client";
-import { useEffect } from "react";
+import { browse } from "@/content/browse";
 
-export default function BrowsePage() {
-  useEffect(() => {
-  const supabase = createClient();
-  supabase.auth.getSession().then(({ data }) => {
-    console.log('ACCESS TOKEN:', data.session?.access_token);
+type Listing = {
+  id: string;
+  title: string;
+  price: string;
+  stockStatus: string;
+  category: { name: string };
+};
+
+async function getListings(): Promise<Listing[]> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/listings`, {
+    cache: "no-store",
   });
-}, []);
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export default async function BrowsePage() {
+  const listings = await getListings();
+
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 sm:px-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -47,10 +56,7 @@ export default function BrowsePage() {
               </h4>
               <div className="flex flex-col gap-2">
                 {filter.options.map((option) => (
-                  <label
-                    key={option}
-                    className="flex items-center gap-2 text-sm text-foreground"
-                  >
+                  <label key={option} className="flex items-center gap-2 text-sm text-foreground">
                     <input type="checkbox" className="accent-primary" />
                     {option}
                   </label>
@@ -72,11 +78,26 @@ export default function BrowsePage() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4">
-            {placeholderProducts.map((product) => (
-              <ProductCard key={product.id} {...product} />
-            ))}
-          </div>
+          {listings.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border p-16 text-center">
+              <p className="text-sm text-muted-foreground">
+                No approved listings yet. Check back soon!
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4">
+              {listings.map((listing) => (
+                <ProductCard
+                  key={listing.id}
+                  id={listing.id}
+                  title={listing.title}
+                  price={Number(listing.price)}
+                  storeName={listing.category.name}
+                  stockStatus={listing.stockStatus.replace(/_/g, " ")}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

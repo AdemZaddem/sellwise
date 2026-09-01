@@ -1,4 +1,8 @@
-import { Controller, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Controller,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 import { PrismaService } from './prisma/prisma.service';
 
@@ -7,7 +11,12 @@ export class AppController {
   constructor(private prisma: PrismaService) {}
 
   @MessagePattern('create_store')
-  async createStore(data: { ownerId: string; name: string; description?: string; location?: string }) {
+  async createStore(data: {
+    ownerId: string;
+    name: string;
+    description?: string;
+    location?: string;
+  }) {
     const store = await this.prisma.store.create({
       data: {
         ...data,
@@ -39,5 +48,16 @@ export class AppController {
     if (!membership) throw new ForbiddenException('Not a member of this store');
 
     return { ...store, myRole: membership.role };
+  }
+
+  @MessagePattern('update_store_status')
+  async updateStoreStatus(data: {
+    id: string;
+    status: 'APPROVED' | 'REJECTED';
+  }) {
+    return this.prisma.store.update({
+      where: { id: data.id },
+      data: { status: data.status },
+    });
   }
 }

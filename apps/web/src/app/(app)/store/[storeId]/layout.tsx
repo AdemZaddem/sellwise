@@ -1,6 +1,28 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { requireAuth } from "@/lib/supabase/require-auth";
-import { mockStore } from "@/content/store-dashboard";
+import { createClient } from "@/lib/supabase/server";
+
+type StoreDetail = {
+  id: string;
+  name: string;
+  status: string;
+  myRole: string;
+};
+
+async function getStore(storeId: string): Promise<StoreDetail | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/stores/${storeId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) return null;
+  return res.json();
+}
 
 export default async function StoreDashboardLayout({
   children,
@@ -12,8 +34,10 @@ export default async function StoreDashboardLayout({
   const { storeId } = await params;
   await requireAuth(`/store/${storeId}`);
 
-  // Role-based nav — this is the OWNER's full nav.
-  // ADMIN/MEMBER variants will branch off mockStore.role once real data exists.
+  const store = await getStore(storeId);
+  if (!store) notFound();
+
+  // Role-based nav — full nav for OWNER/ADMIN, will branch for MEMBER later
   const navItems = [
     { label: "Overview", href: `/store/${storeId}` },
     { label: "Listings", href: `/store/${storeId}/listings` },
@@ -33,8 +57,8 @@ export default async function StoreDashboardLayout({
               🏪
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">{mockStore.name}</p>
-              <p className="text-xs text-primary">{mockStore.role}</p>
+              <p className="text-sm font-bold text-foreground">{store.name}</p>
+              <p className="text-xs text-primary">{store.myRole}</p>
             </div>
           </div>
         </div>
@@ -51,11 +75,13 @@ export default async function StoreDashboardLayout({
           ))}
         </nav>
 
-        <div className="mt-auto pt-6">
-          <button className="w-full rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10">
-            Delete Store
-          </button>
-        </div>
+        {store.myRole === "OWNER" && (
+          <div className="mt-auto pt-6">
+            <button className="w-full rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10">
+              Delete Store
+            </button>
+          </div>
+        )}
       </aside>
 
       <main className="flex-1 px-8 py-8">{children}</main>

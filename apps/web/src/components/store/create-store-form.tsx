@@ -1,4 +1,3 @@
-// src/components/store/create-store-form.tsx
 "use client";
 
 import { useState } from "react";
@@ -12,10 +11,12 @@ import {
   type CreateStoreValues,
 } from "@/lib/validation/store";
 import { createStore } from "@/content/store";
+import { apiFetch } from "@/lib/api-client";
 
 export const CreateStoreForm = () => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<CreateStoreValues>({
     resolver: zodResolver(createStoreSchema),
@@ -24,12 +25,21 @@ export const CreateStoreForm = () => {
 
   async function onSubmit(values: CreateStoreValues) {
     setLoading(true);
-    // No stores backend yet — simulate a submission.
-    // Will be replaced with a real call to stores-service later.
-    console.log("Store submitted for review:", values);
-    await new Promise((r) => setTimeout(r, 600));
-    setLoading(false);
-    setSubmitted(true);
+    setServerError(null); // add this state near your other useState calls
+
+    try {
+      await apiFetch("/stores", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setServerError(
+        err instanceof Error ? err.message : "Something went wrong",
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (submitted) {
@@ -58,6 +68,11 @@ export const CreateStoreForm = () => {
         onSubmit={form.handleSubmit(onSubmit)}
         className="mt-8 flex flex-col gap-5"
       >
+        {serverError && (
+          <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">
+            {serverError}
+          </p>
+        )}
         <Controller
           name="name"
           control={form.control}

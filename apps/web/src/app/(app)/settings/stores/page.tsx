@@ -1,13 +1,28 @@
-// src/app/(app)/settings/stores/page.tsx
-export default function MyStoresPage() {
-  // No stores backend yet — this is placeholder data,
-  // will be replaced once stores-service (or a Supabase table) exists.
-  const stores: Array<{
-    id: string;
-    name: string;
-    role: string;
-    status: string;
-  }> = [];
+import { createClient } from "@/lib/supabase/server";
+
+type Store = {
+  id: string;
+  name: string;
+  status: string;
+  members: Array<{ role: string }>;
+};
+
+async function getMyStores(): Promise<Store[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/stores/mine`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export default async function MyStoresPage() {
+  const stores = await getMyStores();
 
   return (
     <div>
@@ -41,9 +56,14 @@ export default function MyStoresPage() {
               key={store.id}
               className="flex items-center justify-between py-4"
             >
-              <span className="text-sm font-semibold">{store.name}</span>
+              <div>
+                <span className="text-sm font-semibold">{store.name}</span>
+                <span className="ml-2 text-xs text-muted-foreground">
+                  {store.status}
+                </span>
+              </div>
               <span className="text-xs text-muted-foreground">
-                {store.role}
+                {store.members[0]?.role}
               </span>
             </div>
           ))}
